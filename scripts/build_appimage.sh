@@ -68,6 +68,6 @@ fi
 chmod +x /tmp/appimagetool
 
 # Build AppImage
-/tmp/appimagetool --no-appstream "$APPDIR" "dist/$APP_NAME-${APP_VERSION}-${ARCH}.AppImage"
+ARCH="$ARCH" /tmp/appimagetool --no-appstream "$APPDIR" "dist/$APP_NAME-${APP_VERSION}-${ARCH}.AppImage"
 
 echo "AppImage created: dist/$APP_NAME-${APP_VERSION}-${ARCH}.AppImage"
