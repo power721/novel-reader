@@ -9,11 +9,6 @@ ARCH="x86_64"
 
 echo "Building AppImage for $APP_NAME $APP_VERSION"
 
-# Install appimage-builder if not present
-if ! command -v appimage-builder &> /dev/null; then
-    pip install appimage-builder
-fi
-
 # Build with PyInstaller first if not already built
 if [ ! -d "dist/$APP_NAME" ]; then
     echo "Building with PyInstaller..."

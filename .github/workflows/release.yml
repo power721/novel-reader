@@ -1,97 +1,105 @@
-name: Release
+name: Build and Release
 
 on:
   push:
     tags:
-      - 'v*.*.*'
+      - 'v*'
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  build:
+    name: Build ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-20.04, windows-2019, macos-11]
         include:
-          - os: ubuntu-20.04
+          - os: ubuntu-latest
             platform: linux
-            artifact_name: novel-reader-*-linux.AppImage
-            asset_name: novelernoteamer-${{ github.ref_name }}-linux.AppImage
-          - os: windows-2019
+          - os: windows-latest
             platform: windows
-            artifact_name: novel-reader-*-windows.zip
-            asset_name: novel-reader-${{ github.ref_name }}-windows.zip
-          - os: macos-11
+          - os: macos-latest
             platform: macos
-            artifact_name: novel-reader-*-macos.zip
-            asset_name: novel-reader-${{ github.ref_name }}-macos.zip
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Check out source
+        uses: actions/checkout@v7
 
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.11'
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
 
-    - name: Set up uv
-      uses: astral-sh/setup-uv@v5
-      with:
-        enable-cache: true
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
 
-    - name: Install system dependencies (Linux)
-      if: matrix.platform == 'linux'
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y file libfuse2
+      - name: Install Linux system dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y file libfuse2
 
-    - name: Install PyInstaller and project dependencies
-      run: uv sync --group build
+      - name: Sync project and build dependencies
+        run: uv sync --frozen --group build
 
-    - name: Build with PyInstaller
-      run: |
-        uv run pyinstaller novel_reader.spec --clean --noconfirm
+      - name: Build application
+        run: uv run pyinstaller novel_reader.spec --clean --noconfirm
 
-    - name: Create Linux AppImage
-      if: matrix.platform == 'linux'
-      run: |
-        VERSION=${{ github.ref_name }} bash scripts/build_appimage.sh
+      - name: Package Linux build
+        if: matrix.platform == 'linux'
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: uv run bash scripts/build_appimage.sh
 
-    - name: Create Windows package
-      if: matrix.platform == 'windows'
-      run: |
-        uv run python scripts/build_windows.py
-      env:
-        VERSION: ${{ github.ref_name }}
+      - name: Package Windows build
+        if: matrix.platform == 'windows'
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: uv run python scripts/build_windows.py
 
-    - name: Create macOS package
-      if: matrix.platform == 'macos'
-      run: |
-        VERSION=${{ github.ref_name }} bash scripts/build_macos.sh
+      - name: Package macOS build
+        if: matrix.platform == 'macos'
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: uv run bash scripts/build_macos.sh
 
-    - name: Upload artifact
-      uses: actions/upload-artifact@v3
-      with:
-        name: ${{ matrix.platform }}-release
-        path: |
-          dist/*.AppImage
-          dist/*.zip
-          dist/*.tar.gz
-        if-no-files-found: error
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.platform }}-bundle
+          path: |
+            dist/novel-reader-*.AppImage
+            dist/novel-reader-*.tar.gz
+            dist/novel-reader-*.zip
+          if-no-files-found: error
+          retention-days: 7
 
-    - name: Create Release
-      uses: softprops/action-gh-release@v1
-      with:
-        files: |
-          dist/*.AppImage
-          dist/*.zip
-          dist/*.tar.gz
-        draft: false
-        prerelease: false
-        generate_release_notes: true
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: release-assets/*
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
