@@ -16,8 +16,7 @@ sudo apt install python3 python3-pip python3-venv mpv
 确保已安装所有必需的 Python 包：
 
 ```bash
-pip install -r requirements.txt
-pip install pyinstaller
+uv sync --group build
 ```
 
 ## 打包步骤
@@ -134,12 +133,12 @@ sudo apt install mpv
 
 1. **PyInstaller 版本问题**
    ```bash
-   pip install --upgrade pyinstaller
+   uv sync --group build
    ```
 
 2. **缺少依赖**
    ```bash
-   pip install -r requirements.txt
+   uv sync --group build
    ```
 
 3. **隐藏导入缺失**
@@ -243,8 +242,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt install mpv
-          pip install -r requirements.txt
-          pip install pyinstaller
+          uv sync --group build
 
       - name: Build
         run: ./build.sh

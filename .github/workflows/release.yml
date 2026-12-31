@@ -37,7 +37,11 @@ jobs:
       uses: actions/setup-python@v4
       with:
         python-version: '3.11'
-        cache: 'pip'
+
+    - name: Set up uv
+      uses: astral-sh/setup-uv@v5
+      with:
+        enable-cache: true
 
     - name: Install system dependencies (Linux)
       if: matrix.platform == 'linux'
@@ -46,14 +50,11 @@ jobs:
         sudo apt-get install -y file libfuse2
 
     - name: Install PyInstaller and project dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install pyinstaller
-        pip install -r requirements.txt
+      run: uv sync --group build
 
     - name: Build with PyInstaller
       run: |
-        pyinstaller novel_reader.spec --clean --noconfirm
+        uv run pyinstaller novel_reader.spec --clean --noconfirm
 
     - name: Create Linux AppImage
       if: matrix.platform == 'linux'
@@ -63,7 +64,7 @@ jobs:
     - name: Create Windows package
       if: matrix.platform == 'windows'
       run: |
-        python scripts/build_windows.py
+        uv run python scripts/build_windows.py
       env:
         VERSION: ${{ github.ref_name }}
 

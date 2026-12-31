@@ -1024,7 +1024,7 @@ class MainWindow(QMainWindow):
         from novel_reader.core.edge_tts import check_edge_tts_available
 
         if not check_edge_tts_available():
-            print("⚠️ Edge TTS 不可用，请安装 edge-tts (pip install edge-tts)")
+            print("⚠️ Edge TTS 不可用，请在项目目录运行 uv sync 安装依赖")
         else:
             print("✓ Edge TTS 可用")
 

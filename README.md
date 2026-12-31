@@ -2,7 +2,7 @@
 
 一个完全离线的本地有声书管理器，支持文本转语音（TTS）和音频播放。
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 ## 特性
@@ -27,7 +27,7 @@
 ## 系统要求
 
 - **操作系统**: Linux（推荐），Windows，macOS
-- **Python**: 3.11（仅从源码运行时需要）
+- **Python**: 3.11+（仅从源码运行时需要）
 
 ### 下载预编译版本（推荐）
 
@@ -53,7 +53,7 @@ cd novel-reader
 ### 2. 安装 Python 依赖
 
 ```bash
-pip install -r requirements.txt
+uv sync
 ```
 
 ### 3. 安装系统依赖
@@ -133,10 +133,10 @@ python -m novel_reader
 
 ```bash
 # 启动 GUI
-python -m novel_reader
+uv run python -m novel_reader
 
 # 启动 GUI 并创建测试数据
-python -m novel_reader --test
+uv run python -m novel_reader --test
 ```
 
 ### 主要功能
@@ -251,7 +251,8 @@ novel-reader/
 ├── tests/                  # 测试
 ├── docs/                   # 文档
 ├── g2pW/                   # 中文转拼音工具
-├── requirements.txt        # Python 依赖
+├── pyproject.toml          # 项目元数据和 Python 依赖
+├── uv.lock                 # 锁定的依赖版本
 ├── download_piper_model.sh # TTS 模型下载脚本
 └── README.md               # 本文件
 ```

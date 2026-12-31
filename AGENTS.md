@@ -6,15 +6,15 @@ This file provides guidance for AI agents working on the Novel Reader codebase.
 
 ```bash
 # Run the GUI application
-python -m novel_reader              # Start PySide6 GUI
-python -m novel_reader --test       # Start GUI with test data
+uv run python -m novel_reader              # Start PySide6 GUI
+uv run python -m novel_reader --test       # Start GUI with test data
 
 # Code formatting (black not currently configured, install manually if needed)
 pip install black
 black novel_reader/                 # Format code
 
 # Run tests (pytest not yet configured)
-python -m pytest tests/             # Run tests (not set up yet)
+uv run python -m pytest tests/      # Run tests (not set up yet)
 ```
 
 **Note:** No formal testing framework is currently configured. Manual testing with debug prints is used.

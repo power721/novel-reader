@@ -5,7 +5,7 @@ Uses edge-tts library to generate speech from text using Microsoft's
 online neural TTS voices.
 
 Installation:
-    pip install edge-tts
+    uv sync
 
 Documentation:
     https://github.com/rany2/edge-tts
@@ -152,7 +152,7 @@ def text_to_speech(
     if not EDGE_TTS_AVAILABLE:
         raise ImportError(
             "edge-tts is not installed. Install it with:\n"
-            "    pip install edge-tts"
+            "    uv sync"
         )
 
     text = text.strip()
@@ -445,7 +445,7 @@ if __name__ == '__main__':
         print("✓ edge-tts is available")
     else:
         print("✗ edge-tts is not installed")
-        print("  Install with: pip install edge-tts")
+        print("  Install with: uv sync")
         exit(1)
 
     # Test voice listing

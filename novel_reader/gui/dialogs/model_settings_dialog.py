@@ -250,8 +250,8 @@ class ModelSettingsDialog(QDialog):
         else:
             self.edge_status_label.setText(
                 "<span style='color: red;'>✗ Edge TTS 不可用</span><br>"
-                "请安装 edge-tts 库：<br>"
-                "<code>pip install edge-tts</code>"
+                "请在项目目录运行 uv sync 安装 edge-tts：<br>"
+                "<code>uv sync</code>"
             )
 
     def _save_settings(self):
